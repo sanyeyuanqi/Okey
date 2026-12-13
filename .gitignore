@@ -1,0 +1,33 @@
+# ZCode 工具的本地运行时（任务库、服务日志）——含开发数据，不入库
+.zcode/
+
+# 前端包管理本地存储（pnpm 内容寻址库，体积大且可重建）
+go-admin-ui/.pnpm-store/
+
+# 本地构建产物
+go-admin/main
+
+# 页面截图等本地调试产物（验证/复现用完即弃，不入库）
+go-admin-ui/artifacts/
+
+# 参考用的第三方源码树（new-api / sub2api），只读参考不修改、不随本仓库分发
+new-api-main/
+new-api-deploy/
+sub2api-main/
+
+# 本地测试环境与产物（含密码/密钥，不入库）
+nasub-test/
+nasub-release/
+gui-test-screenshots/
+
+# 本地草稿与临时产物（token/查询结果/mock 测试二进制，不入库）
+.scratch/
+/build/
+node_modules/
+
+# 部署环境凭据（docker-compose 的 ${VAR} 注入源，含密码/密钥，不入库）
+deploy/.env
+
+# Local SQLite data and transient deployment images
+/go-admin/*.db
+/deploy/captcha.png

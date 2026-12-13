@@ -1,0 +1,2765 @@
+definitions:
+  channels.CreateRequest:
+    properties:
+      extra:
+        type: object
+      key:
+        type: string
+      key_mode:
+        description: |-
+          KeyMode 是 AWS 的密钥形态：Bedrock 的 AK/SK 按区域配置上线，
+          旧式无区域 ABSK 保留模板路由；claude_proxy = 每行
+          「密钥,BaseURL」，BaseURL 按 AWS 分类的地址白名单校验（parseAwsClaudeProxyKey
+          拆出渠道级地址，同 Azure 三段式的注入模式）。空 = 类型默认形态。
+        enum:
+        - bedrock
+        - claude_proxy
+        type: string
+      label:
+        type: string
+      mode:
+        enum:
+        - single
+        - batch
+        - multi_to_single
+        type: string
+      models:
+        type: string
+      multi_key_mode:
+        enum:
+        - random
+        - polling
+        type: string
+      proxy:
+        description: |-
+          Proxy is the supplier's relay egress (socks5/socks5h/http/https), one
+          line per channel: a single line is shared by the whole submission, one
+          line per key maps line to channel. It rides the channel's new-api
+          setting — never the base_url (SSRF 红线不变).
+        type: string
+      request_id:
+        description: |-
+          RequestId 是提交幂等键（客户端生成的 UUID）：重复提交（双击/重试）
+          命中唯一键即返回原批次，不再建出第二份渠道。空 = 不做幂等。
+        type: string
+      retry_of_supply:
+        description: |-
+          RetryOfSupply 是「补齐失败命中」模式：传批次 id 时不再新建主表行，
+          命中渠道挂到该批次下（沿用原批次的配置，密钥来自本次提交）。只补批次
+          还缺的命中——已有正常渠道（或已被删除）的不再建第二份（completedPlacements）。
+          归属校验不过即 404。密钥不落库（方案 B）是补齐必须重新粘贴密钥的原因。
+        type: integer
+      rpm_limit:
+        type: integer
+      rpm_ramp_minutes:
+        type: integer
+      type:
+        type: integer
+      user_id:
+        type: integer
+    type: object
+  dto.ModelPlatformCategoryCreateReq:
+    properties:
+      code:
+        type: string
+      name:
+        type: string
+    type: object
+  dto.ModelPlatformView:
+    properties:
+      categoryCodes:
+        items:
+          type: string
+        type: array
+      code:
+        type: string
+      enabled:
+        type: boolean
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  dto.PassWord:
+    properties:
+      newPassword:
+        type: string
+      oldPassword:
+        type: string
+    type: object
+  dto.PoolCategoryOption:
+    properties:
+      channel_type:
+        type: integer
+      code:
+        type: string
+      displayName:
+        type: string
+      models:
+        description: Only the detail view needs the selectable public model IDs.
+        items:
+          type: string
+        type: array
+      name:
+        type: string
+      upload_supported:
+        type: boolean
+    type: object
+  dto.PoolPushRuleHistory:
+    properties:
+      after:
+        $ref: '#/definitions/models.PoolPushRuleSnapshot'
+      before:
+        $ref: '#/definitions/models.PoolPushRuleSnapshot'
+      changed_at:
+        type: string
+      changed_by:
+        type: string
+      id:
+        type: integer
+      revision:
+        type: integer
+    type: object
+  dto.PoolView:
+    properties:
+      accept_new:
+        type: boolean
+      accepted_categories:
+        items:
+          type: string
+        type: array
+      auth_mode:
+        type: string
+      base_url:
+        type: string
+      category_options:
+        items:
+          $ref: '#/definitions/dto.PoolCategoryOption'
+        type: array
+      category_rules:
+        $ref: '#/definitions/models.PoolCategoryRules'
+      dialect:
+        description: newapi / subapi（空 = new-api）
+        type: string
+      id:
+        type: integer
+      intake_configured:
+        type: boolean
+      intake_revision:
+        type: integer
+      intake_updated_at:
+        type: string
+      intake_updated_by:
+        type: string
+      login_mode:
+        description: 凭据为 登录用户名:密码（渠道禁用/删除受远端平台管控）
+        type: boolean
+      name:
+        type: string
+      new_api_user:
+        type: integer
+      pat_set:
+        type: boolean
+      push_priority:
+        type: integer
+      push_weight:
+        type: integer
+      quota_per_unit:
+        type: number
+      reason:
+        description: 空 = 可用
+        type: string
+      version:
+        type: integer
+    type: object
+  dto.PoolsInsertReq:
+    properties:
+      accept_new:
+        type: boolean
+      accepted_categories:
+        items:
+          type: string
+        type: array
+      auth_mode:
+        type: string
+      base_url:
+        type: string
+      category_rules:
+        $ref: '#/definitions/models.PoolCategoryRules'
+      confirm_address_change:
+        type: boolean
+      dialect:
+        type: string
+      intake_revision:
+        type: integer
+      name:
+        type: string
+      new_api_user:
+        type: integer
+      pat:
+        type: string
+      push_priority:
+        type: integer
+      push_weight:
+        type: integer
+    type: object
+  dto.PoolsUpdateReq:
+    properties:
+      accept_new:
+        type: boolean
+      accepted_categories:
+        items:
+          type: string
+        type: array
+      auth_mode:
+        type: string
+      base_url:
+        type: string
+      category_rules:
+        $ref: '#/definitions/models.PoolCategoryRules'
+      confirm_address_change:
+        type: boolean
+      dialect:
+        type: string
+      intake_revision:
+        type: integer
+      name:
+        type: string
+      new_api_user:
+        type: integer
+      pat:
+        type: string
+      push_priority:
+        type: integer
+      push_weight:
+        type: integer
+    type: object
+  dto.ResetSysUserPwdReq:
+    properties:
+      createBy:
+        type: integer
+      password:
+        type: string
+      updateBy:
+        type: integer
+      userId:
+        description: 用户ID
+        type: integer
+    type: object
+  dto.RoleDataScopeReq:
+    properties:
+      dataScope:
+        description: must be one of actions.DataScope{All,Custom,Dept,DeptTree,Self};
+          PRD 006 F14/H2
+        type: string
+      deptIds:
+        items:
+          type: integer
+        type: array
+      roleId:
+        type: integer
+    required:
+    - dataScope
+    - roleId
+    type: object
+  dto.SettlementReq:
+    properties:
+      amountUsd:
+        type: number
+      channelIds:
+        description: ChannelIds 勾选结清的渠道：服务端按各自快照水位冻结明细（增量>0 的才落）。
+        items:
+          type: integer
+        type: array
+      id:
+        type: integer
+      note:
+        type: string
+      paidAt:
+        description: 结算期间（Unix 秒）；0 = 录入即期间
+        type: integer
+      reversesId:
+        description: '>0：本笔冲销那一行（金额须为负）'
+        type: integer
+    type: object
+  dto.SupplierCreateReq:
+    properties:
+      nickName:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    type: object
+  dto.SysConfigByKeyReq:
+    properties:
+      configKey:
+        type: string
+    type: object
+  dto.SysConfigControl:
+    properties:
+      configKey:
+        type: string
+      configName:
+        type: string
+      configType:
+        type: string
+      configValue:
+        type: string
+      createBy:
+        type: integer
+      id:
+        description: 编码
+        type: integer
+      isFrontend:
+        type: string
+      remark:
+        type: string
+      updateBy:
+        type: integer
+    type: object
+  dto.SysDictDataDeleteReq:
+    properties:
+      ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  dto.SysDictDataGetAllResp:
+    properties:
+      label:
+        type: string
+      value:
+        type: string
+    type: object
+  dto.SysDictDataInsertReq:
+    properties:
+      createBy:
+        type: integer
+      cssClass:
+        type: string
+      default:
+        type: string
+      dictLabel:
+        type: string
+      dictSort:
+        type: integer
+      dictType:
+        type: string
+      dictValue:
+        type: string
+      isDefault:
+        type: string
+      listClass:
+        type: string
+      remark:
+        type: string
+      status:
+        type: integer
+      updateBy:
+        type: integer
+    type: object
+  dto.SysDictDataUpdateReq:
+    properties:
+      createBy:
+        type: integer
+      cssClass:
+        type: string
+      default:
+        type: string
+      dictLabel:
+        type: string
+      dictSort:
+        type: integer
+      dictType:
+        type: string
+      dictValue:
+        type: string
+      id:
+        type: integer
+      isDefault:
+        type: string
+      listClass:
+        type: string
+      remark:
+        type: string
+      status:
+        type: integer
+      updateBy:
+        type: integer
+    type: object
+  dto.SysDictTypeDeleteReq:
+    properties:
+      createBy:
+        type: integer
+      ids:
+        items:
+          type: integer
+        type: array
+      updateBy:
+        type: integer
+    type: object
+  dto.SysDictTypeInsertReq:
+    properties:
+      createBy:
+        type: integer
+      dictName:
+        type: string
+      dictType:
+        type: string
+      id:
+        type: integer
+      remark:
+        type: string
+      status:
+        type: integer
+      updateBy:
+        type: integer
+    type: object
+  dto.SysDictTypeUpdateReq:
+    properties:
+      createBy:
+        type: integer
+      dictName:
+        type: string
+      dictType:
+        type: string
+      id:
+        type: integer
+      remark:
+        type: string
+      status:
+        type: integer
+      updateBy:
+        type: integer
+    type: object
+  dto.SysLoginLogDeleteReq:
+    properties:
+      ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  dto.SysOperaLogDeleteReq:
+    properties:
+      ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  dto.SysRoleDeleteReq:
+    properties:
+      ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  dto.SysRoleInsertReq:
+    properties:
+      admin:
+        type: boolean
+      createBy:
+        type: integer
+      dataScope:
+        description: must be one of actions.DataScope{All,Custom,Dept,DeptTree,Self};
+          PRD 006 F14/H2
+        type: string
+      deptIds:
+        items:
+          type: integer
+        type: array
+      flag:
+        description: 标记
+        type: string
+      menuIds:
+        items:
+          type: integer
+        type: array
+      remark:
+        description: 备注
+        type: string
+      roleId:
+        description: 角色编码
+        type: integer
+      roleKey:
+        description: 角色代码
+        type: string
+      roleName:
+        description: 角色名称
+        type: string
+      roleSort:
+        description: 角色排序
+        type: integer
+      status:
+        description: 状态 1禁用 2正常
+        type: string
+      sysDept:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysDept'
+        type: array
+      sysMenu:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysMenu'
+        type: array
+      updateBy:
+        type: integer
+    type: object
+  dto.SysRoleUpdateReq:
+    properties:
+      admin:
+        type: boolean
+      createBy:
+        type: integer
+      dataScope:
+        description: must be one of actions.DataScope{All,Custom,Dept,DeptTree,Self};
+          PRD 006 F14/H2
+        type: string
+      deptIds:
+        items:
+          type: integer
+        type: array
+      flag:
+        description: 标记
+        type: string
+      menuIds:
+        items:
+          type: integer
+        type: array
+      remark:
+        description: 备注
+        type: string
+      roleId:
+        description: 角色编码
+        type: integer
+      roleKey:
+        description: 角色代码
+        type: string
+      roleName:
+        description: 角色名称
+        type: string
+      roleSort:
+        description: 角色排序
+        type: integer
+      status:
+        description: 状态
+        type: string
+      sysDept:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysDept'
+        type: array
+      sysMenu:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysMenu'
+        type: array
+      updateBy:
+        type: integer
+    type: object
+  dto.SysUserInsertReq:
+    properties:
+      avatar:
+        type: string
+      createBy:
+        type: integer
+      deptId:
+        type: integer
+      email:
+        type: string
+      nickName:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      postId:
+        type: integer
+      remark:
+        type: string
+      roleId:
+        type: integer
+      sex:
+        type: string
+      status:
+        default: "1"
+        type: string
+      updateBy:
+        type: integer
+      userId:
+        description: 用户ID
+        type: integer
+      username:
+        type: string
+    type: object
+  dto.SysUserUpdateReq:
+    properties:
+      avatar:
+        type: string
+      createBy:
+        type: integer
+      deptId:
+        type: integer
+      email:
+        type: string
+      nickName:
+        type: string
+      phone:
+        type: string
+      postId:
+        type: integer
+      remark:
+        type: string
+      roleId:
+        type: integer
+      sex:
+        type: string
+      status:
+        default: "1"
+        type: string
+      updateBy:
+        type: integer
+      userId:
+        description: 用户ID
+        type: integer
+      username:
+        type: string
+    type: object
+  dto.UpdateStatusReq:
+    properties:
+      createBy:
+        type: integer
+      roleId:
+        description: 角色编码
+        type: integer
+      status:
+        description: 状态
+        type: string
+      updateBy:
+        type: integer
+    type: object
+  dto.UpdateSysUserStatusReq:
+    properties:
+      createBy:
+        type: integer
+      status:
+        type: string
+      updateBy:
+        type: integer
+      userId:
+        description: 用户ID
+        type: integer
+    type: object
+  gin.H:
+    additionalProperties: {}
+    type: object
+  go-admin_app_admin_models.SysApi:
+    properties:
+      action:
+        type: string
+      appCode:
+        description: |-
+          AppCode identifies which application's seed.SeedMenus call wrote this
+          row; empty for the host's own built-in APIs. Same NOT NULL DEFAULT ''
+          reasoning as SysMenu.AppCode.
+        type: string
+      createBy:
+        type: integer
+      createdAt:
+        type: string
+      handle:
+        type: string
+      id:
+        type: integer
+      path:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+      updateBy:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  go-admin_app_admin_models.SysConfig:
+    properties:
+      configKey:
+        type: string
+      configName:
+        type: string
+      configType:
+        type: string
+      configValue:
+        type: string
+      createBy:
+        type: integer
+      createdAt:
+        type: string
+      id:
+        type: integer
+      isFrontend:
+        type: string
+      remark:
+        type: string
+      updateBy:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  go-admin_app_admin_models.SysDept:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysDept'
+        type: array
+      createBy:
+        type: integer
+      createdAt:
+        type: string
+      dataScope:
+        type: string
+      deptId:
+        description: 部门编码
+        type: integer
+      deptName:
+        description: 部门名称
+        type: string
+      deptPath:
+        type: string
+      email:
+        description: 邮箱
+        type: string
+      leader:
+        description: 负责人
+        type: string
+      params:
+        type: string
+      parentId:
+        description: 上级部门
+        type: integer
+      phone:
+        description: 手机
+        type: string
+      sort:
+        description: 排序
+        type: integer
+      status:
+        description: 状态
+        type: integer
+      updateBy:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  go-admin_app_admin_models.SysMenu:
+    properties:
+      action:
+        type: string
+      apis:
+        items:
+          type: integer
+        type: array
+      appCode:
+        description: |-
+          AppCode identifies which application's seed.SeedMenus call wrote this
+          row; empty for the host's own built-in menus. NOT NULL DEFAULT '' for
+          the same reason sys_migration.app_code is (see contract/models.Migration):
+          AutoMigrate adding this column to an existing table leaves every
+          pre-existing row reading back as "" rather than NULL.
+        type: string
+      breadcrumb:
+        type: string
+      children:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysMenu'
+        type: array
+      component:
+        type: string
+      createBy:
+        type: integer
+      createdAt:
+        type: string
+      dataScope:
+        type: string
+      icon:
+        type: string
+      is_select:
+        type: boolean
+      isFrame:
+        type: string
+      menuId:
+        type: integer
+      menuName:
+        type: string
+      menuType:
+        type: string
+      noCache:
+        type: boolean
+      params:
+        type: string
+      parentId:
+        type: integer
+      path:
+        type: string
+      paths:
+        type: string
+      permission:
+        type: string
+      roleId:
+        type: integer
+      seedCode:
+        description: |-
+          SeedCode is the raw seed.MenuSpec.Code this row was created from, kept
+          so seedMenuTree can ask "did I already write this node" without
+          relying on MenuName's PascalCase concatenation, which is not
+          injective (see design doc §1.6). Nullable, unlike AppCode: every row
+          seed.SeedMenus writes sets a real value, but every pre-existing row -
+          the host's own hand-placed menus, and every app-seeded row written
+          before this column existed - has none, and there is no way to
+          backfill one that means anything. NULL is what lets an unbounded
+          number of those coexist under the same app_code without tripping the
+          unique index below: the database never treats two NULLs as equal, so
+          only rows that do carry a real code participate in the uniqueness
+          check at all.
+          uk_sys_menu_app_seed_code_del is created by the migration, not from
+          this tag, and deliberately: it covers (app_code, seed_code,
+          deleted_at), and this struct cannot say so. A named uniqueIndex tag
+          puts every field carrying that name into one index, and deleted_at
+          comes from the shared ModelTime embed, which no single model can add a
+          tag to. Naming it here anyway declared a unique index on seed_code
+          alone under the same name - stricter than the real one, forbidding two
+          applications from both having a "dir" node - and AutoMigrate on this
+          model would have created that one first, after which the migration's
+          HasIndex guard finds the name taken and leaves the wrong index in
+          place.
+        type: string
+      sort:
+        type: integer
+      sysApi:
+        items:
+          $ref: '#/definitions/go-admin_app_admin_models.SysApi'
+        type: array
+      title:
+        type: string
+      updateBy:
+        type: integer
+      updatedAt:
+        type: string
+      visible:
+        type: string
+    type: object
+  handler.Login:
+    properties:
+      code:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+      uuid:
+        type: string
+    required:
+    - code
+    - password
+    - username
+    - uuid
+    type: object
+  models.PoolCategoryRule:
+    properties:
+      discount:
+        type: number
+      excluded_models:
+        description: |-
+          ExcludedModels lists public model IDs omitted from new pushes to this site.
+          Omitted on legacy writes, explicitly empty to clear the selection.
+        items:
+          type: string
+        type: array
+      rejectDuplicateKey:
+        type: boolean
+      upstream_group:
+        description: UpstreamGroup is the first selected group, retained for older
+          clients.
+        type: string
+      upstream_groups:
+        description: UpstreamGroups lists the selected group names. An empty array
+          clears the selection.
+        items:
+          type: string
+        type: array
+    type: object
+  models.PoolCategoryRules:
+    additionalProperties:
+      $ref: '#/definitions/models.PoolCategoryRule'
+    type: object
+  models.PoolPushRuleSnapshot:
+    properties:
+      accept_new:
+        type: boolean
+      accepted_categories:
+        items:
+          type: string
+        type: array
+      category_rules:
+        $ref: '#/definitions/models.PoolCategoryRules'
+      intake_configured:
+        type: boolean
+      push_priority:
+        type: integer
+      push_weight:
+        type: integer
+    type: object
+  response.Page:
+    properties:
+      count:
+        type: integer
+      pageIndex:
+        type: integer
+      pageSize:
+        type: integer
+    type: object
+  response.Response:
+    properties:
+      code:
+        type: integer
+      msg:
+        type: string
+      requestId:
+        description: 数据集
+        type: string
+      status:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: |-
+    基于Gin + Vue + Element UI的前后端分离权限管理系统的接口文档
+    添加qq群: 521386980 进入技术交流群 请先star，谢谢！
+  license:
+    name: MIT
+    url: https://github.com/go-admin-team/go-admin/blob/master/LICENSE.md
+  title: go-admin API
+  version: 2.0.0
+paths:
+  /api/v1/app-config:
+    get:
+      description: 获取系统配置信息，主要注意这里不在验证权限
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      summary: 获取系统前台配置信息，主要注意这里不在验证权限
+      tags:
+      - 配置管理
+  /api/v1/captcha:
+    get:
+      description: 获取验证码
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+                id:
+                  type: string
+                msg:
+                  type: string
+              type: object
+      summary: 获取验证码
+      tags:
+      - 登陆
+  /api/v1/dict-data/option-select:
+    get:
+      description: 数据字典根据key获取
+      parameters:
+      - description: dictType
+        in: query
+        name: dictType
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.SysDictDataGetAllResp'
+                  type: array
+              type: object
+      security:
+      - Bearer: []
+      summary: 数据字典根据key获取
+      tags:
+      - 字典数据
+  /api/v1/dict/data:
+    delete:
+      description: 删除数据
+      parameters:
+      - description: body
+        in: body
+        name: dictCode
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysDictDataDeleteReq'
+      responses:
+        "200":
+          description: '{"code": 200, "message": "删除成功"}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除字典数据
+      tags:
+      - 字典数据
+    get:
+      description: 获取JSON
+      parameters:
+      - description: status
+        in: query
+        name: status
+        type: string
+      - description: dictCode
+        in: query
+        name: dictCode
+        type: string
+      - description: dictType
+        in: query
+        name: dictType
+        type: string
+      - description: 页条数
+        in: query
+        name: pageSize
+        type: integer
+      - description: 页码
+        in: query
+        name: pageIndex
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 字典数据列表
+      tags:
+      - 字典数据
+    post:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: data
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysDictDataInsertReq'
+      responses:
+        "200":
+          description: '{"code": 200, "message": "添加成功"}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 添加字典数据
+      tags:
+      - 字典数据
+  /api/v1/dict/data/{dictCode}:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: 字典编码
+        in: path
+        name: dictCode
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 通过编码获取字典数据
+      tags:
+      - 字典数据
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysDictDataUpdateReq'
+      responses:
+        "200":
+          description: '{"code": 200, "message": "修改成功"}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改字典数据
+      tags:
+      - 字典数据
+  /api/v1/dict/type:
+    delete:
+      description: 删除数据
+      parameters:
+      - description: body
+        in: body
+        name: dictCode
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysDictTypeDeleteReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除字典类型
+      tags:
+      - 字典类型
+    get:
+      description: 获取JSON
+      parameters:
+      - description: dictName
+        in: query
+        name: dictName
+        type: string
+      - description: dictId
+        in: query
+        name: dictId
+        type: string
+      - description: dictType
+        in: query
+        name: dictType
+        type: string
+      - description: 页条数
+        in: query
+        name: pageSize
+        type: integer
+      - description: 页码
+        in: query
+        name: pageIndex
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 字典类型列表数据
+      tags:
+      - 字典类型
+    post:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: data
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysDictTypeInsertReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 添加字典类型
+      tags:
+      - 字典类型
+  /api/v1/dict/type-option-select:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: dictName
+        in: query
+        name: dictName
+        type: string
+      - description: dictId
+        in: query
+        name: dictId
+        type: string
+      - description: dictType
+        in: query
+        name: dictType
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 字典类型全部数据 代码生成使用接口
+      tags:
+      - 字典类型
+  /api/v1/dict/type/{dictId}:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: 字典类型编码
+        in: path
+        name: dictId
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 字典类型通过字典id获取
+      tags:
+      - 字典类型
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysDictTypeUpdateReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改字典类型
+      tags:
+      - 字典类型
+  /api/v1/getinfo:
+    get:
+      description: 获取JSON
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 获取个人信息
+      tags:
+      - 个人中心
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        获取token
+        LoginHandler can be used by clients to get a jwt token.
+        Payload needs to be json in the form of {"username": "USERNAME", "password": "PASSWORD"}.
+        Reply will be of the form {"token": "TOKEN"}.
+        dev mode：It should be noted that all fields cannot be empty, and a value of 0 can be passed in addition to the account password
+        注意：开发模式：需要注意全部字段不能为空，账号密码外可以传入0值
+      parameters:
+      - description: account
+        in: body
+        name: account
+        required: true
+        schema:
+          $ref: '#/definitions/handler.Login'
+      responses:
+        "200":
+          description: '{"code": 200, "expire": "2019-08-07T12:45:48+08:00", "token":
+            ".eyJleHAiOjE1NjUxNTMxNDgsImlkIjoiYWRtaW4iLCJvcmlnX2lhdCI6MTU2NTE0OTU0OH0.-zvzHvbg0A"
+            }'
+          schema:
+            type: string
+      summary: 登陆
+      tags:
+      - 登陆
+  /api/v1/roleMenuTreeselect/{roleId}:
+    get:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: roleId
+        in: path
+        name: roleId
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 角色修改使用的菜单列表
+      tags:
+      - 菜单
+  /api/v1/menurole:
+    get:
+      description: 获取JSON
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 根据登录角色名称获取菜单列表数据（左菜单使用）
+      tags:
+      - 菜单
+  /api/v1/nasub/alerts:
+    get:
+      description: |-
+        定期同步发现的金额回落：渠道消耗或站点额度单位比上次同步变少，
+        恢复后自动标记。openCount 是当前筛选下未恢复的条数
+      parameters:
+      - description: used_quota_drop | quota_per_unit_drop
+        in: query
+        name: kind
+        type: string
+      - description: open | recovered
+        in: query
+        name: status
+        type: string
+      - description: LastSeen 起点 Unix 秒（含）
+        in: query
+        name: start
+        type: integer
+      - description: 终点 Unix 秒（不含）
+        in: query
+        name: end
+        type: integer
+      - description: 页码，从 1 起
+        in: query
+        name: pageIndex
+        type: integer
+      - description: 每页条数
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 数据预警（金额回落记录）
+      tags:
+      - nasub-alerts
+  /api/v1/nasub/channel-types:
+    get:
+      parameters:
+      - description: upload 查询可接收的类型；upload-platforms 查询模型配置中启用的平台与分类目录
+        in: query
+        name: purpose
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 渠道类型
+      tags:
+      - nasub-channels
+  /api/v1/nasub/channels:
+    get:
+      description: 合并视图（快照+缓存行+实时消耗）；供应商只见自己的活动渠道；usage 为整个过滤集的消耗汇总（结算口径）
+      parameters:
+      - description: 关键字模糊匹配：渠道名（标识-日期-时间-随机码）或批次名称（主表）
+        in: query
+        name: name
+        type: string
+      - description: 投放所在站点
+        in: query
+        name: pool_id
+        type: integer
+      - description: 上号所用模板
+        in: query
+        name: template_id
+        type: integer
+      - description: 渠道类型（经模板过滤）
+        in: query
+        name: type
+        type: integer
+      - description: 1 启用 / 2 停用
+        in: query
+        name: status
+        type: integer
+      - description: self：仅管理员自上的号
+        in: query
+        name: owner
+        type: string
+      - description: 归属用户名模糊匹配（管理员）
+        in: query
+        name: owner_name
+        type: string
+      - description: 按供应商过滤（管理员任意，总代含名下家族；供应商限本人或总代名下家族）
+        in: query
+        name: user_id
+        type: integer
+      - description: 页码，从 1 起
+        in: query
+        name: pageIndex
+        type: integer
+      - description: 每页条数
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 渠道列表（分页）
+      tags:
+      - nasub-channels
+    post:
+      consumes:
+      - application/json
+      description: 收件实例待配置，当前暂停上传。
+      parameters:
+      - description: 上号表单
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/channels.CreateRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: 上传暂停
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 提交渠道（上号）
+      tags:
+      - nasub-channels
+  /api/v1/nasub/channels/{id}/key:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 渠道本地 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: '{\'
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改渠道密钥（远端全部投放 + 本地密封同步替换）
+      tags:
+      - nasub-channels
+  /api/v1/nasub/channels/{id}/placements/{pool_id}/retry:
+    post:
+      parameters:
+      - description: 渠道本地 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 站点 id
+        in: path
+        name: pool_id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: 上传暂停
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 重试失败的投放
+      tags:
+      - nasub-channels
+  /api/v1/nasub/channels/{id}/settle-rate:
+    put:
+      consumes:
+      - application/json
+      description: 定价查找 渠道覆盖 > 模板 > 1；仅管理员；对账单与签字冻结当时折扣
+      parameters:
+      - description: 渠道本地 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: '{\'
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 设置渠道结算折扣（覆盖模板；null 清除回随模板）
+      tags:
+      - nasub-channels
+  /api/v1/nasub/channels/{id}/status:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 渠道本地 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: '{\'
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 启用/禁用渠道
+      tags:
+      - nasub-channels
+  /api/v1/nasub/channels/{id}/test:
+    post:
+      parameters:
+      - description: 渠道本地 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 指定站点（默认 lead）
+        in: query
+        name: pool_id
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 测试渠道
+      tags:
+      - nasub-channels
+  /api/v1/nasub/model-platforms/{id}/categories:
+    post:
+      parameters:
+      - description: 平台编号
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 分类名称和编码
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ModelPlatformCategoryCreateReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ModelPlatformView'
+              type: object
+      security:
+      - Bearer: []
+      summary: 创建模型分类并绑定当前平台
+      tags:
+      - nasub-type-models
+  /api/v1/nasub/model-platforms/{id}/categories/{code}:
+    delete:
+      parameters:
+      - description: 平台编号
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 分类编码
+        in: path
+        name: code
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ModelPlatformView'
+              type: object
+      security:
+      - Bearer: []
+      summary: 解除模型分类与平台的绑定
+      tags:
+      - nasub-type-models
+  /api/v1/nasub/ping:
+    get:
+      description: 免鉴权。orm 字段报告 NoCheckRole 组经 WithContextDb 能否解析到默认库（设计文档 §4.3 C2
+        验证项）
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/gin.H'
+      summary: nasub 存活探针
+      tags:
+      - nasub-ping
+  /api/v1/nasub/pool-names:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 站点名称列表
+      tags:
+      - nasub-channels
+  /api/v1/nasub/pools:
+    get:
+      description: 凭据只显示是否已设置与 key 库 host；运行状态来自当前连接集
+      parameters:
+      - description: 名称包含
+        in: query
+        name: name
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.Page'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/dto.PoolView'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - Bearer: []
+      summary: 站点列表
+      tags:
+      - nasub-pools
+    post:
+      consumes:
+      - application/json
+      description: 凭据落库后热重载；名称与地址全局唯一
+      parameters:
+      - description: 站点表单
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PoolsInsertReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 新建站点
+      tags:
+      - nasub-pools
+  /api/v1/nasub/pools/{id}:
+    delete:
+      parameters:
+      - description: 站点 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除本地站点配置
+      tags:
+      - nasub-pools
+    get:
+      parameters:
+      - description: 站点 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.PoolView'
+              type: object
+      security:
+      - Bearer: []
+      summary: 站点详情
+      tags:
+      - nasub-pools
+    put:
+      consumes:
+      - application/json
+      description: 修改推送规则时提交读取到的 intake_revision；版本冲突返回 409。更改实例地址时须确认并提交新凭据。
+      parameters:
+      - description: 站点 id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 站点表单
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PoolsUpdateReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改站点
+      tags:
+      - nasub-pools
+  /api/v1/nasub/pools/{id}/push-rules/history:
+    get:
+      description: 按版本倒序返回修改人、修改时间和修改前后的规则。
+      parameters:
+      - description: 实例 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 页码，从 1 开始
+        in: query
+        name: pageIndex
+        type: integer
+      - description: 每页条数，默认 10，最多 1000
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.Page'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/dto.PoolPushRuleHistory'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - Bearer: []
+      summary: 查看实例推送规则修改记录
+      tags:
+      - nasub-pools
+  /api/v1/nasub/pools/{id}/upstream-groups:
+    get:
+      parameters:
+      - description: 实例 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+      security:
+      - Bearer: []
+      summary: 获取实例的上游分组
+      tags:
+      - nasub-pools
+  /api/v1/nasub/security/proof:
+    post:
+      consumes:
+      - application/json
+      description: 校验当前密码后返回 X-NaSub-Proof 令牌（60 秒内一次性使用）
+      parameters:
+      - description: '{\'
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 敏感操作身份验证（签发一次性 proof）
+      tags:
+      - nasub-security
+  /api/v1/nasub/users:
+    get:
+      description: data_scope=1 见全部；否则仅自己创建的账号。账号/昵称模糊匹配
+      parameters:
+      - description: 账号模糊匹配
+        in: query
+        name: username
+        type: string
+      - description: 昵称模糊匹配
+        in: query
+        name: nick_name
+        type: string
+      - description: 页码，从 1 起
+        in: query
+        name: pageIndex
+        type: integer
+      - description: 每页条数
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 供应商列表（分页）
+      tags:
+      - nasub-users
+    post:
+      consumes:
+      - application/json
+      description: 建 sys_user（工作台角色）+ 供应商档案，一步完成；免 proof（不触碰既有账号）
+      parameters:
+      - description: 用户名/密码/昵称
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SupplierCreateReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 直接创建供应商账号
+      tags:
+      - nasub-users
+  /api/v1/nasub/users/{id}/settle-items:
+    get:
+      description: 快照水位口径：每渠道 当前消耗/自上次结款水位的增量（剩余结款）/折扣；过滤 + 分页
+      parameters:
+      - description: sys_user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 渠道名模糊
+        in: query
+        name: name
+        type: string
+      - description: 站点 id
+        in: query
+        name: pool_id
+        type: integer
+      - description: 模板 id
+        in: query
+        name: template_id
+        type: integer
+      - description: 页码，从 1 起
+        in: query
+        name: pageIndex
+        type: integer
+      - description: 每页条数
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 按渠道结算行（登记结账弹窗勾选用）
+  /api/v1/nasub/users/{id}/settlements:
+    get:
+      parameters:
+      - description: sys_user id
+        in: path
+        name: id
+        type: integer
+      - description: 起始 Unix 秒（含）
+        in: query
+        name: start
+        type: integer
+      - description: 截止 Unix 秒（不含）
+        in: query
+        name: end
+        type: integer
+      - description: 页码，从 1 起
+        in: query
+        name: pageIndex
+        type: integer
+      - description: 每页条数
+        in: query
+        name: pageSize
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 供应商的结账记录（分页）
+      tags:
+      - nasub-users
+    post:
+      consumes:
+      - application/json
+      description: 只追加；金额 0-10^12，备注 ≤200 字
+      parameters:
+      - description: sys_user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 金额与备注
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SettlementReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 登记一笔结账
+      tags:
+      - nasub-users
+  /api/v1/nasub/users/{id}/statement:
+    get:
+      description: 一个供应商一个期间：汇总（期间消耗/期间结账/全周期待结）+ 期间结账明细（含冲销）+ 期间渠道消耗
+      parameters:
+      - description: sys_user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 起始 Unix 秒（含）
+        in: query
+        name: start
+        required: true
+        type: integer
+      - description: 截止 Unix 秒（不含）
+        in: query
+        name: end
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - Bearer: []
+      summary: 导出对账单（CSV）
+      tags:
+      - nasub-users
+  /api/v1/nasub/users/{id}/supplier:
+    delete:
+      description: 前置校验：名下无渠道（含软删）且无结账记录
+      parameters:
+      - description: sys_user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 取消供应商
+      tags:
+      - nasub-users
+    post:
+      description: 结构校验：账号角色的菜单须全部落在工作台子树内
+      parameters:
+      - description: sys_user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 设为供应商
+      tags:
+      - nasub-users
+  /api/v1/public/uploadFile:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 获取JSON
+      parameters:
+      - description: type
+        in: query
+        name: type
+        required: true
+        type: string
+      - description: file
+        in: formData
+        name: file
+        required: true
+        type: file
+      responses:
+        "200":
+          description: '{"code": -1, "message": "添加失败"}'
+          schema:
+            type: string
+      security:
+      - Bearer: []
+      summary: 上传图片
+      tags:
+      - 公共接口
+  /api/v1/role:
+    delete:
+      description: 删除数据
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysRoleDeleteReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除用户角色
+      tags:
+      - 角色/Role
+    get:
+      description: Get JSON
+      parameters:
+      - description: roleName
+        in: query
+        name: roleName
+        type: string
+      - description: status
+        in: query
+        name: status
+        type: string
+      - description: roleKey
+        in: query
+        name: roleKey
+        type: string
+      - description: 页条数
+        in: query
+        name: pageSize
+        type: integer
+      - description: 页码
+        in: query
+        name: pageIndex
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 角色列表数据
+      tags:
+      - 角色/Role
+    post:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: data
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysRoleInsertReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 创建角色
+      tags:
+      - 角色/Role
+  /api/v1/role-status/{id}:
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RoleDataScopeReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 更新角色数据权限
+      tags:
+      - 角色/Role
+  /api/v1/role/{id}:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: roleId
+        in: path
+        name: roleId
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 获取Role数据
+      tags:
+      - 角色/Role
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysRoleUpdateReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改用户角色
+      tags:
+      - 角色/Role
+  /api/v1/sys-config:
+    delete:
+      description: 删除配置管理
+      parameters:
+      - description: ids
+        in: body
+        name: ids
+        schema:
+          items:
+            type: integer
+          type: array
+      responses:
+        "200":
+          description: '{"code": 200, "message": "删除成功"}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除配置管理
+      tags:
+      - 配置管理
+    get:
+      description: 获取配置管理列表
+      parameters:
+      - description: 名称
+        in: query
+        name: configName
+        type: string
+      - description: key
+        in: query
+        name: configKey
+        type: string
+      - description: 类型
+        in: query
+        name: configType
+        type: string
+      - description: 是否前端
+        in: query
+        name: isFrontend
+        type: integer
+      - description: 页条数
+        in: query
+        name: pageSize
+        type: integer
+      - description: 页码
+        in: query
+        name: pageIndex
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.Page'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/go-admin_app_admin_models.SysApi'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - Bearer: []
+      summary: 获取配置管理列表
+      tags:
+      - 配置管理
+    post:
+      consumes:
+      - application/json
+      description: 创建配置管理
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysConfigControl'
+      responses:
+        "200":
+          description: '{"code": 200, "message": "创建成功"}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 创建配置管理
+      tags:
+      - 配置管理
+  /api/v1/sys-config/{id}:
+    get:
+      description: 根据Key获取SysConfig的Service
+      parameters:
+      - description: configKey
+        in: path
+        name: configKey
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.SysConfigByKeyReq'
+              type: object
+      security:
+      - Bearer: []
+      summary: 根据Key获取SysConfig的Service
+      tags:
+      - 配置管理
+    put:
+      consumes:
+      - application/json
+      description: 修改配置管理
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysConfigControl'
+      responses:
+        "200":
+          description: '{"code": 200, "message": "修改成功"}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改配置管理
+      tags:
+      - 配置管理
+  /api/v1/sys-login-log:
+    delete:
+      description: 登录日志删除
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysLoginLogDeleteReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 登录日志删除
+      tags:
+      - 登录日志
+    get:
+      description: 获取JSON
+      parameters:
+      - description: 用户名
+        in: query
+        name: username
+        type: string
+      - description: ip地址
+        in: query
+        name: ipaddr
+        type: string
+      - description: 归属地
+        in: query
+        name: loginLocation
+        type: string
+      - description: 状态
+        in: query
+        name: status
+        type: string
+      - description: 开始时间
+        in: query
+        name: beginTime
+        type: string
+      - description: 结束时间
+        in: query
+        name: endTime
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 登录日志列表
+      tags:
+      - 登录日志
+  /api/v1/sys-login-log/{id}:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: id
+        in: path
+        name: id
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 登录日志通过id获取
+      tags:
+      - 登录日志
+  /api/v1/sys-opera-log:
+    delete:
+      description: 删除数据
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysOperaLogDeleteReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除操作日志
+      tags:
+      - 操作日志
+    get:
+      description: 获取JSON
+      parameters:
+      - description: title
+        in: query
+        name: title
+        type: string
+      - description: method
+        in: query
+        name: method
+        type: string
+      - description: requestMethod
+        in: query
+        name: requestMethod
+        type: string
+      - description: operUrl
+        in: query
+        name: operUrl
+        type: string
+      - description: operIp
+        in: query
+        name: operIp
+        type: string
+      - description: status
+        in: query
+        name: status
+        type: string
+      - description: beginTime
+        in: query
+        name: beginTime
+        type: string
+      - description: endTime
+        in: query
+        name: endTime
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 操作日志列表
+      tags:
+      - 操作日志
+  /api/v1/sys-opera-log/{id}:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: id
+        in: path
+        name: id
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 操作日志通过id获取
+      tags:
+      - 操作日志
+  /api/v1/sys-user:
+    get:
+      description: 获取JSON
+      parameters:
+      - description: username
+        in: query
+        name: username
+        type: string
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            type: string
+      security:
+      - Bearer: []
+      summary: 列表用户信息数据
+      tags:
+      - 用户
+    post:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: 用户数据
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysUserInsertReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 创建用户
+      tags:
+      - 用户
+  /api/v1/sys-user/{userId}:
+    delete:
+      description: 删除数据
+      parameters:
+      - description: userId
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 删除用户数据
+      tags:
+      - 用户
+    get:
+      description: 获取JSON
+      parameters:
+      - description: 用户编码
+        in: path
+        name: userId
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 获取用户
+      tags:
+      - 用户
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SysUserUpdateReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改用户数据
+      tags:
+      - 用户
+  /api/v1/user/avatar:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 获取JSON
+      parameters:
+      - description: file
+        in: formData
+        name: file
+        required: true
+        type: file
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改头像
+      tags:
+      - 个人中心
+  /api/v1/user/profile:
+    get:
+      description: 获取JSON
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 获取个人中心用户
+      tags:
+      - 个人中心
+  /api/v1/user/pwd/reset:
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ResetSysUserPwdReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 重置用户密码
+      tags:
+      - 用户
+  /api/v1/user/pwd/set:
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PassWord'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改密码
+      tags:
+      - 用户
+  /api/v1/user/status:
+    put:
+      consumes:
+      - application/json
+      description: 获取JSON
+      parameters:
+      - description: body
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateSysUserStatusReq'
+      responses:
+        "200":
+          description: '{"code": 200, "data": [...]}'
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 修改用户状态
+      tags:
+      - 用户
+  /logout:
+    post:
+      consumes:
+      - application/json
+      description: 获取token
+      responses:
+        "200":
+          description: '{"code": 200, "msg": "成功退出系统" }'
+          schema:
+            type: string
+      security:
+      - Bearer: []
+      summary: 退出登录
+securityDefinitions:
+  Bearer:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

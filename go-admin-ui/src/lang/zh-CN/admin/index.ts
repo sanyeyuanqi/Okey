@@ -1,0 +1,16 @@
+import sysUser from './sys-user'
+import sysRole from './sys-role'
+import accounts from './accounts'
+
+/**
+ * The admin section, one module per page under src/views/admin.
+ *
+ * The file names match those directories -- sys-user.ts for sys-user/ -- so
+ * where a page's text lives needs no decision. sys-config.ts carries the
+ * settings form under `set`.
+ */
+export default {
+  sysUser,
+  sysRole,
+  accounts
+}

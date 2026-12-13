@@ -1,0 +1,33 @@
+package router
+
+import (
+	"go-admin/app/nasub/apis"
+	nasubmw "go-admin/app/nasub/middleware"
+
+	"github.com/gin-gonic/gin"
+	jwt "github.com/go-admin-team/go-admin-core/v2/jwtauth"
+
+	"go-admin/common/middleware"
+)
+
+func init() {
+	routerCheckRole = append(routerCheckRole, registerPoolsRouter)
+}
+
+// registerPoolsRouter 站点管理（后台）。三层防线的最内层在这里：SupplierGuard
+// 拒绝供应商身份，与角色/Casbin 配置无关（设计文档 D12/v1.4）；保存与删除
+// 是敏感操作、审计留痕。
+func registerPoolsRouter(v1 *gin.RouterGroup, authMiddleware *jwt.GinJWTMiddleware) {
+	api := apis.Pools{}
+	r := v1.Group("/nasub/pools").Use(authMiddleware.MiddlewareFunc()).Use(middleware.AuthCheckRole()).
+		Use(nasubmw.SupplierGuard()).Use(nasubmw.Audit())
+	{
+		r.GET("", api.GetPage)
+		r.GET("/:id", api.Get)
+		r.GET("/:id/upstream-groups", api.UpstreamGroups)
+		r.GET("/:id/push-rules/history", api.PushRuleHistory)
+		r.POST("", api.Insert)
+		r.PUT("/:id", api.Update)
+		r.DELETE("/:id", api.Remove)
+	}
+}
